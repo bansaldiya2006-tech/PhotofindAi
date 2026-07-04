@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import API_URL from "@/lib/api";
 
 export default function UploadZipPage() {
   const [events, setEvents] = useState<any[]>([]);
@@ -14,7 +15,7 @@ export default function UploadZipPage() {
 
   async function loadEvents() {
     const response = await fetch(
-      "http://127.0.0.1:8000/events"
+      `${API_URL}/events`
     );
 
     const data = await response.json();
@@ -48,7 +49,7 @@ export default function UploadZipPage() {
     try {
 
       const response = await fetch(
-        "http://127.0.0.1:8000/upload-zip",
+        `${API_URL}/upload-zip`,
         {
           method: "POST",
           body: formData,

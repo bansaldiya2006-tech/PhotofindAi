@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import API_URL from "@/lib/api";
 
 export default function ManageEventsPage() {
 
@@ -13,7 +14,7 @@ export default function ManageEventsPage() {
   async function loadEvents() {
 
     const response = await fetch(
-      "http://127.0.0.1:8000/events"
+      `${API_URL}/events`
     );
 
     const data = await response.json();
@@ -30,7 +31,7 @@ export default function ManageEventsPage() {
     if (!confirmDelete) return;
 
     const response = await fetch(
-      `http://127.0.0.1:8000/delete-event?event_name=${encodeURIComponent(eventName)}`,
+      `${API_URL}/delete-event?event_name=${encodeURIComponent(eventName)}`,
       {
         method: "DELETE",
       }

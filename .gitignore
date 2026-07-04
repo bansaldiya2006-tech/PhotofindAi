@@ -35,3 +35,5 @@ venv/
 
 # Database (optional)
 # database/faces.db
+
+storage/temp/

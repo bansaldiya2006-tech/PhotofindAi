@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import API_URL from "@/lib/api";
 
 export default function UploadPage() {
   const [events, setEvents] = useState<any[]>([]);
@@ -18,7 +19,7 @@ export default function UploadPage() {
   async function loadEvents() {
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/events"
+        `${API_URL}/events`
       );
 
       const data = await response.json();
@@ -59,7 +60,7 @@ export default function UploadPage() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/upload-photos",
+        `${API_URL}/upload-photos`,
         {
           method: "POST",
           body: formData,

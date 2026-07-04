@@ -21,7 +21,7 @@ import tempfile
 import zipfile
 
 
-from fastapi import FastAPI, UploadFile, File, Form
+from fastapi import FastAPI, UploadFile, File, Form, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -529,6 +529,7 @@ def upload_zip(
 
 @app.post("/search-face")
 def search_face(
+    request: Request,
 
     event_name: str = Form(...),
     selfie: UploadFile = File(...)
@@ -573,14 +574,22 @@ def search_face(
         }
 
     matches = find_matches(
-        embedding,
-        event_name
+    embedding,
+    event_name
     )
 
+    for match in matches:
+     match["image_url"] = (
+        str(request.base_url).rstrip("/")
+        + match["relative_path"]
+    )
+    match.pop("relative_path", None)
+
     return {
-        "success": True,
-        "matches": matches
+    "success": True,
+    "matches": matches
     }
+
 @app.get("/download-photo")
 def download_photo(path: str):
 

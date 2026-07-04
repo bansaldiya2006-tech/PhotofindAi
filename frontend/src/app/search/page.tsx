@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react";
 import Webcam from "react-webcam";
+import API_URL from "@/lib/api";
 
 export default function SearchPage() {
   const [eventName, setEventName] = useState("");
@@ -18,7 +19,7 @@ export default function SearchPage() {
   try {
 
     const response = await fetch(
-      "http://127.0.0.1:8000/download-all",
+      `${API_URL}/download-all`,
       {
         method: "POST",
         headers: {
@@ -109,7 +110,7 @@ export default function SearchPage() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/search-face",
+        `${API_URL}/search-face`,
         {
           method: "POST",
           body: formData,
@@ -264,7 +265,7 @@ export default function SearchPage() {
     </p>
 
     <a
-  href={`http://127.0.0.1:8000/download-photo?path=${encodeURIComponent(match.filepath)}`}
+  href={`${API_URL}/download-photo?path=${encodeURIComponent(match.filepath)}`}
   className="mt-4 block rounded-lg bg-blue-600 px-4 py-3 text-center font-semibold text-white transition hover:bg-blue-700"
 >
   ⬇️ Download Photo

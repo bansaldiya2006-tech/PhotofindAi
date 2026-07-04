@@ -11,15 +11,23 @@ def cosine_similarity(vec1, vec2):
     return np.dot(vec1, vec2)
 
 
+import numpy as np
+from app.database import get_event_embeddings
+
+
+def cosine_similarity(vec1, vec2):
+    vec1 = vec1 / np.linalg.norm(vec1)
+    vec2 = vec2 / np.linalg.norm(vec2)
+    return np.dot(vec1, vec2)
+
+
 def find_matches(
     selfie_embedding,
     event_name,
     threshold=0.45
 ):
-
-    database_faces = get_event_embeddings(
-        event_name
-    )
+    print(">>> find_matches() called")
+    database_faces = get_event_embeddings(event_name)
 
     best_matches = {}
 
@@ -52,19 +60,18 @@ def find_matches(
                 .replace(" ", "-")
             )
 
-            image_url = (
-                "http://127.0.0.1:8000/storage/"
-                f"events/{folder_name}/originals/"
-                f"{photo}"
+            relative_path = (
+                f"/storage/events/{folder_name}/originals/"
+                f"{face['original_photo']}"
             )
 
             best_matches[photo] = {
-    "original_photo": photo,
-    "face_image": face["face_image"],
-    "similarity": float(score),
-    "image_url": image_url,
-    "filepath": face["filepath"]
-}
+                "original_photo": photo,
+                "face_image": face["face_image"],
+                "similarity": float(score),
+                "filepath": face["filepath"],
+                "relative_path": relative_path
+            }
 
     matches = list(best_matches.values())
 
