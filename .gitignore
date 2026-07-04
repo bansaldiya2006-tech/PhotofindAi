@@ -1,0 +1,37 @@
+# ---------- Python ----------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# ---------- FastAPI ----------
+backend/temp/
+backend/temp_upload/
+
+# ---------- Next.js ----------
+frontend/.next/
+frontend/node_modules/
+
+# ---------- Environment ----------
+.env
+.env.local
+
+# ---------- VS Code ----------
+.vscode/
+
+# ---------- OS ----------
+.DS_Store
+Thumbs.db
+
+# ---------- Logs ----------
+*.log
+
+# Google Credentials
+backend/credentials/google-drive.json
+
+# Python virtual environments
+backend/venv/
+venv/
+
+# Database (optional)
+# database/faces.db
