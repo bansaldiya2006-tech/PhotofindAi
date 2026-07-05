@@ -26,14 +26,15 @@ Thumbs.db
 # ---------- Logs ----------
 *.log
 
-# Google Credentials
+# ---------- Google Credentials ----------
 backend/credentials/google-drive.json
 
-# Python virtual environments
+# ---------- Python virtual environments ----------
 backend/venv/
 venv/
 
-# Database (optional)
-# database/faces.db
+# ---------- Database ----------
+database/*.db
 
-storage/temp/
+# ---------- Uploaded Images ----------
+storage/
