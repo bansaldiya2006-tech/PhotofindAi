@@ -9,61 +9,46 @@ export default function SearchPage() {
   const [file, setFile] = useState<File | null>(null);
   const [matches, setMatches] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
-  const downloadAll = async () => {
-
-  if (matches.length === 0) {
-    alert("No photos to download.");
-    return;
-  }
-
-  try {
-
-    const response = await fetch(
-      `${API_URL}/download-all`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(
-          matches.map(
-            (match) => match.filepath
-          )
-        ),
-      }
-    );
-
-    const blob = await response.blob();
-
-    const url = window.URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "matched_photos.zip";
-
-    document.body.appendChild(link);
-
-    link.click();
-
-    link.remove();
-
-    window.URL.revokeObjectURL(url);
-
-  } catch (error) {
-
-    console.error(error);
-
-    alert("Download failed.");
-
-  }
-
-};
 
   const webcamRef = useRef<Webcam>(null);
 
   const [cameraOn, setCameraOn] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
+
+  const downloadAll = async () => {
+    if (matches.length === 0) {
+      alert("No photos to download.");
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/download-all`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(matches.map((m) => m.filepath)),
+      });
+
+      const blob = await response.blob();
+
+      const url = window.URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "matched_photos.zip";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error(err);
+      alert("Download failed.");
+    }
+  };
 
   function captureSelfie() {
     if (!webcamRef.current) return;
@@ -75,15 +60,11 @@ export default function SearchPage() {
     setPreview(imageSrc);
 
     fetch(imageSrc)
-      .then((res) => res.blob())
+      .then((r) => r.blob())
       .then((blob) => {
-        const selfie = new File(
-          [blob],
-          "selfie.jpg",
-          {
-            type: "image/jpeg",
-          }
-        );
+        const selfie = new File([blob], "selfie.jpg", {
+          type: "image/jpeg",
+        });
 
         setFile(selfie);
         setCameraOn(false);
@@ -102,27 +83,30 @@ export default function SearchPage() {
     }
 
     setLoading(true);
+    setMatches([]);
 
     const formData = new FormData();
-
     formData.append("event_name", eventName);
     formData.append("selfie", file);
 
     try {
-      const response = await fetch(
-        `${API_URL}/search-face`,
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
+      const response = await fetch(`${API_URL}/search-face`, {
+        method: "POST",
+        body: formData,
+      });
 
       const data = await response.json();
 
-      setMatches(data.matches || []);
-    } catch (error) {
-      console.error(error);
-      alert("Search failed");
+      console.log("Backend Response:", data);
+
+      if (data.success) {
+        setMatches(data.matches ?? []);
+      } else {
+        alert(data.message || "Search failed");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Search failed.");
     }
 
     setLoading(false);
@@ -130,7 +114,6 @@ export default function SearchPage() {
 
   return (
     <main className="mx-auto max-w-6xl p-10">
-
       <h1 className="mb-8 text-4xl font-bold">
         Search by Selfie
       </h1>
@@ -143,8 +126,6 @@ export default function SearchPage() {
         className="mb-6 w-full rounded-lg border p-3"
       />
 
-      {/* Camera */}
-
       <button
         onClick={() => setCameraOn(!cameraOn)}
         className="mb-4 rounded-lg bg-blue-600 px-6 py-3 text-white"
@@ -154,13 +135,12 @@ export default function SearchPage() {
 
       {cameraOn && (
         <div className="mb-6">
-
           <Webcam
             ref={webcamRef}
             audio={false}
             screenshotFormat="image/jpeg"
-            className="rounded-lg border"
             width={500}
+            className="rounded-lg border"
           />
 
           <br />
@@ -171,7 +151,6 @@ export default function SearchPage() {
           >
             📸 Take Selfie
           </button>
-
         </div>
       )}
 
@@ -185,18 +164,17 @@ export default function SearchPage() {
         type="file"
         accept="image/*"
         onChange={(e) => {
-          if (e.target.files) {
-            const selected = e.target.files[0];
+          if (!e.target.files) return;
 
-            setFile(selected);
-            setPreview(URL.createObjectURL(selected));
-          }
+          const selected = e.target.files[0];
+
+          setFile(selected);
+          setPreview(URL.createObjectURL(selected));
         }}
       />
 
       {preview && (
         <div className="mt-8">
-
           <h2 className="mb-3 text-xl font-semibold">
             Selfie Preview
           </h2>
@@ -218,7 +196,6 @@ export default function SearchPage() {
           >
             Retake
           </button>
-
         </div>
       )}
 
@@ -232,48 +209,53 @@ export default function SearchPage() {
         {loading ? "Searching..." : "Search"}
       </button>
 
-{matches.length > 0 && (
-  <div className="mt-10 mb-6 flex justify-end">
-    <button
-      onClick={downloadAll}
-      className="rounded-lg bg-green-600 px-6 py-3 font-semibold text-white transition hover:bg-green-700"
-    >
-      ⬇️ Download All Photos
-    </button>
-  </div>
-)}
+      {matches.length > 0 && (
+        <div className="mt-10 mb-6 flex justify-end">
+          <button
+            onClick={downloadAll}
+            className="rounded-lg bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700"
+          >
+            ⬇️ Download All Photos
+          </button>
+        </div>
+      )}
 
       <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+        {matches.map((match) => (
+          <div
+            key={match.original_photo}
+            className="rounded-xl border bg-white p-4 shadow hover:shadow-lg"
+          >
+            <img
+              src={match.image_url}
+              alt={match.original_photo}
+              className="h-64 w-full rounded-lg object-cover"
+              onError={(e) => {
+                console.log("Broken image:", match.image_url);
+                (e.target as HTMLImageElement).src =
+                  "https://placehold.co/400x300?text=Image+Not+Found";
+              }}
+            />
 
-        {matches.map((match, index) => (
-  <div
-    key={index}
-    className="rounded-xl border bg-white p-4 shadow transition hover:shadow-lg"
-  >
-    <img
-      src={match.image_url}
-      alt="Matched"
-      className="h-64 w-full rounded-lg object-cover"
-    />
+            <h2 className="mt-4 text-lg font-bold">
+              {match.original_photo}
+            </h2>
 
-    <h2 className="mt-4 text-lg font-bold">
-      {match.original_photo}
-    </h2>
+            <p className="mt-1 text-gray-600">
+              Similarity: {(match.similarity * 100).toFixed(1)}%
+            </p>
 
-    <p className="mt-1 text-gray-600">
-      Similarity: {(match.similarity * 100).toFixed(1)}%
-    </p>
-
-    <a
-  href={`${API_URL}/download-photo?path=${encodeURIComponent(match.filepath)}`}
-  className="mt-4 block rounded-lg bg-blue-600 px-4 py-3 text-center font-semibold text-white transition hover:bg-blue-700"
->
-  ⬇️ Download Photo
-</a>
-  </div>
-))}
+            <a
+              href={`${API_URL}/download-photo?path=${encodeURIComponent(
+                match.filepath
+              )}`}
+              className="mt-4 block rounded-lg bg-blue-600 px-4 py-3 text-center font-semibold text-white hover:bg-blue-700"
+            >
+              ⬇️ Download Photo
+            </a>
+          </div>
+        ))}
       </div>
-
     </main>
   );
 }

@@ -103,7 +103,11 @@ def detect_faces(
             json.dumps(embedding)
         )
 
+        print(f"Saving face: {filename}")
+
         count += 1
+
+        print(f"Total faces in {image_name}: {count}")
 
     return count
 

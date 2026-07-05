@@ -28,6 +28,12 @@ def find_matches(
 ):
     print(">>> find_matches() called")
     database_faces = get_event_embeddings(event_name)
+    print("Total faces loaded:", len(database_faces))
+
+    from collections import Counter
+
+    photos = [face["original_photo"] for face in database_faces]
+    print(Counter(photos))
 
     best_matches = {}
 

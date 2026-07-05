@@ -1,3 +1,5 @@
+from requests import request
+
 from app.face_detector import (
     detect_faces,
     get_face_embedding
@@ -428,7 +430,11 @@ def upload_zip(
                     image_files.append(
                         os.path.join(root, file)
                     )
-
+        print("=" * 60)
+        print("TOTAL IMAGES:", len(image_files))
+        for img in image_files:
+          print(img)
+        print("=" * 60)
         print("Images found:")
         print(image_files)
 
@@ -488,7 +494,7 @@ def upload_zip(
                 image_path,
                 destination
             )
-
+            print("Saving photo:", filename)
             photo_id = save_photo(
                 event_id,
                 filename,
@@ -573,10 +579,14 @@ def search_face(
             "message": "No face detected."
         }
 
+    print(">>> search_face endpoint started")
+
     matches = find_matches(
     embedding,
     event_name
-    )
+)
+
+    print(">>> find_matches returned")
 
     for match in matches:
      match["image_url"] = (
@@ -588,7 +598,7 @@ def search_face(
     return {
     "success": True,
     "matches": matches
-    }
+}
 
 @app.get("/download-photo")
 def download_photo(path: str):

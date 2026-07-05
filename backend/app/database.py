@@ -325,6 +325,11 @@ def get_event_embeddings(event_name):
 
     rows = cursor.fetchall()
 
+    print("Rows fetched from SQLite:", len(rows))
+
+    for r in rows:
+      print(r[0], r[2])   # filename, face_image
+
     conn.close()
 
     faces = []
